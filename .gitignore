@@ -1,0 +1,12 @@
+# Secrets & local environment (NEVER commit tokens to a public repo)
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <circle cx="60" cy="60" r="56" stroke="#B89768" stroke-width="2"/>
+  <circle cx="60" cy="60" r="50" stroke="#B89768" stroke-width="0.75" stroke-opacity="0.55"/>
+  <text x="60" y="68" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="500" letter-spacing="3" fill="#1F1D1A">FES</text>
+  <line x1="36" y1="80" x2="84" y2="80" stroke="#B89768" stroke-width="1"/>
+</svg>

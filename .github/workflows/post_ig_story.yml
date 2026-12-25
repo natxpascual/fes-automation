@@ -1,0 +1,50 @@
+name: Post Instagram Story
+
+on:
+  schedule:
+    # Every 2 hours from 8:00 AM to 6:00 PM UTC+8 (00:00 to 10:00 UTC)
+    - cron: '0 0-10/2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without posting to Instagram'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  post-story:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Post next 9x16 card to Instagram Story
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/post_ig_story.py --dry-run
+          else
+            python scripts/post_ig_story.py
+          fi
+
+      - name: Commit updated rotation state
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add story_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update IG story rotation state [skip ci]"
+            git push
+          fi

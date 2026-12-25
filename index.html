@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Far East Scents — Dual-Format Product Card Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-alabaster: #F7F4EF;
+      --bg-travertine: #EAE3D9;
+      --ink-espresso: #1F1D1A;
+      --ink-taupe: #6E665D;
+      --accent-gold: #B89768;
+      --bottle-tint: #8E7AA8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #171513;
+      color: #F4EFE6;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+    }
+
+    @media (max-width: 980px) {
+      body { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar Controls */
+    .sidebar {
+      background: #201D1A;
+      border-right: 1px solid rgba(184, 151, 104, 0.22);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(184, 151, 104, 0.22);
+    }
+
+    .brand-bar h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      font-weight: 600;
+      color: #F7F4EF;
+    }
+
+    .brand-bar p {
+      font-size: 11px;
+      color: #A39A8E;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .format-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .format-btn {
+      background: #2B2723;
+      border: 1px solid rgba(184, 151, 104, 0.3);
+      color: #D9D2C7;
+      padding: 10px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .format-btn.active {
+      background: var(--accent-gold);
+      color: #1F1D1A;
+      border-color: var(--accent-gold);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: #B8B0A4;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .field input[type="text"],
+    .field input[type="file"] {
+      background: #2B2723;
+      border: 1px solid rgba(184, 151, 104, 0.25);
+      color: #F7F4EF;
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #F7F4EF;
+      transform: scale(1.1);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #D9D2C7;
+      cursor: pointer;
+    }
+
+    .export-btn {
+      margin-top: auto;
+      background: var(--accent-gold);
+      color: #1F1D1A;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .export-btn:hover { opacity: 0.9; }
+
+    /* Preview Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      gap: 14px;
+      overflow: auto;
+    }
+
+    .stage-meta {
+      font-size: 12px;
+      color: #A39A8E;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Card Preview Frame */
+    .card {
+      position: relative;
+      background: radial-gradient(circle at 75% 25%, #FCFBF8 0%, var(--bg-alabaster) 55%, var(--bg-travertine) 100%);
+      color: var(--ink-espresso);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+
+    /* 1:1 Scaled Preview (540x540 represents 1080x1080 at 0.5x) */
+    .card.format-square {
+      width: 540px;
+      height: 540px;
+      padding: 28px 30px 24px;
+    }
+
+    /* 9:16 Scaled Preview (360x640 represents 1080x1920 at 0.333x) */
+    .card.format-story {
+      width: 360px;
+      height: 640px;
+      padding: 84px 26px 94px;
+    }
+
+    /* Safe Zone Guides for Story */
+    .safe-zone-top,
+    .safe-zone-bottom {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: rgba(184, 151, 104, 0.14);
+      border-color: rgba(184, 151, 104, 0.65);
+      color: #8C6E42;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .card.format-story.show-guides .safe-zone-top {
+      display: flex;
+      top: 0;
+      height: 83px; /* 250px @ 1/3 */
+      border-bottom: 1px dashed rgba(184, 151, 104, 0.65);
+    }
+
+    .card.format-story.show-guides .safe-zone-bottom {
+      display: flex;
+      bottom: 0;
+      height: 93px; /* 280px @ 1/3 */
+      border-top: 1px dashed rgba(184, 151, 104, 0.65);
+    }
+
+    /* Card Header */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 6px;
+    }
+
+    .card-header-wordmark {
+      width: 280px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .format-story .card-header-wordmark {
+      width: 230px;
+    }
+
+    /* Square Body Layout */
+    .format-square .card-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      padding: 16px 0 12px;
+      align-items: center;
+    }
+
+    .format-story .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 0 8px;
+      text-align: center;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .notes-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--bottle-tint);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .notes-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--ink-espresso);
+    }
+
+    .format-story .notes-text { font-size: 17px; }
+
+    .ingredient-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+      min-height: 90px;
+    }
+
+    .ingredient-box img,
+    .bottle-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(31, 29, 26, 0.16));
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      text-align: center;
+    }
+
+    .bottle-box {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 280px;
+    }
+
+    .format-story .bottle-box {
+      max-height: 195px;
+      margin: 6px 0;
+    }
+
+    .scent-house {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: var(--ink-taupe);
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .scent-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--ink-espresso);
+    }
+
+    .pricing-label {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--ink-taupe);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .price-box {
+      border: 1px solid var(--accent-gold);
+      background: rgba(255, 255, 255, 0.45);
+      padding: 7px 4px;
+      text-align: center;
+      border-radius: 3px;
+    }
+
+    .price-vol {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--ink-taupe);
+    }
+
+    .price-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-espresso);
+      margin-top: 2px;
+    }
+
+    .card-footer {
+      border-top: 1px solid rgba(184, 151, 104, 0.45);
+      padding-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--ink-taupe);
+      text-transform: uppercase;
+    }
+
+    .placeholder-bottle {
+      width: 110px;
+      height: 170px;
+      border: 1.5px dashed rgba(184, 151, 104, 0.65);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--ink-taupe);
+      padding: 10px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .placeholder-notes {
+      width: 100%;
+      height: 80px;
+      border: 1px dashed rgba(184, 151, 104, 0.55);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--ink-taupe);
+      background: rgba(255, 255, 255, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-bar">
+      <div>
+        <h1>FAR EAST SCENTS</h1>
+        <p>Product Card Studio</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">1. Card Format</div>
+      <div class="format-toggle">
+        <button class="format-btn active" data-format="square">1:1 Feed (1080×1080)</button>
+        <button class="format-btn" data-format="story">9:16 Story (1080×1920)</button>
+      </div>
+      <label class="checkbox-row" style="margin-top: 10px;">
+        <input type="checkbox" id="toggleGuides" checked />
+        Show 9:16 Story Safe Zones
+      </label>
+    </div>
+
+    <div>
+      <div class="section-title">2. Fragrance Details</div>
+      <div class="field">
+        <label>Quick Preset</label>
+        <select id="presetSelect" style="background:#2B2723;border:1px solid rgba(184,151,104,0.25);color:#F7F4EF;padding:9px 11px;border-radius:6px;font-size:13px;font-family:inherit;">
+          <option value="custom">— Select a Scent Preset —</option>
+          <option value="khadlaj-island">Khadlaj Island</option>
+          <option value="khadlaj-island-vanilla-dunes">Khadlaj Island Vanilla Dunes</option>
+          <option value="rayhaan-lion">Rayhaan Lion</option>
+          <option value="hawas-ice">Rasasi Hawas Ice</option>
+          <option value="hawas-chrome">Rasasi Hawas Chrome</option>
+          <option value="versace-eros">Versace Eros (EDP)</option>
+          <option value="versace-eros-flame">Versace Eros Flame (EDP)</option>
+          <option value="afnan-supremacy-collectors-edition">Afnan Supremacy Collector's Edition</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fragrance House</label>
+        <input type="text" id="inputHouse" value="RASASI" />
+      </div>
+      <div class="field">
+        <label>Fragrance Name</label>
+        <input type="text" id="inputName" value="HAWAS FOR HIM" />
+      </div>
+      <div class="field">
+        <label>Key Notes</label>
+        <input type="text" id="inputNotes" value="Apple · Bergamot · Driftwood" />
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">3. Decant Pricing</div>
+      <div class="price-row">
+        <div class="field">
+          <label>3ML</label>
+          <input type="text" id="inputP3" value="₱135" />
+        </div>
+        <div class="field">
+          <label>5ML</label>
+          <input type="text" id="inputP5" value="₱215" />
+        </div>
+        <div class="field">
+          <label>10ML</label>
+          <input type="text" id="inputP10" value="₱375" />
+        </div>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="toggleFullBottle" checked />
+        Show "Full Bottle Available"
+      </label>
+    </div>
+
+    <div>
+      <div class="section-title">4. Bottle Accent & Photos</div>
+      <div class="swatch-row" style="margin-bottom: 10px;">
+        <div class="swatch active" style="background:#8E7AA8;" data-color="#8E7AA8" title="Dusty Lavender"></div>
+        <div class="swatch" style="background:#B89768;" data-color="#B89768" title="Champagne Gold"></div>
+        <div class="swatch" style="background:#6E8268;" data-color="#6E8268" title="Muted Sage"></div>
+        <div class="swatch" style="background:#A66E4E;" data-color="#A66E4E" title="Warm Amber"></div>
+        <div class="swatch" style="background:#4A5D73;" data-color="#4A5D73" title="Slate Blue"></div>
+      </div>
+      <div class="field">
+        <label>Bottle Cutout Image (PNG/JPG)</label>
+        <input type="file" id="uploadBottle" accept="image/*" />
+      </div>
+      <div class="field">
+        <label>Ingredients Image (Optional, 1:1 / Story)</label>
+        <input type="file" id="uploadNotes" accept="image/*" />
+      </div>
+    </div>
+
+    <button class="export-btn" id="exportBtn">Export High-Res PNG</button>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-meta" id="stageMeta">Previewing 1:1 Feed Post — Exports at 1080 × 1080 px</div>
+
+    <div class="card format-square show-guides" id="cardPreview">
+      <div class="safe-zone-top">Top 250px Safe Zone (IG/FB UI)</div>
+      <div class="safe-zone-bottom">Bottom 280px Safe Zone (CTA / Link Sticker)</div>
+
+      <header class="card-header">
+        <img src="assets/logo-wordmark.svg" alt="Far East Scents" class="card-header-wordmark" />
+      </header>
+
+      <div class="card-body" id="cardBody">
+        <!-- Rendered dynamically by JS for 1:1 vs 9:16 -->
+      </div>
+
+      <footer class="card-footer" id="cardFooter">
+        <span>Full Bottle Available</span>
+        <span>·</span>
+        <span>New &amp; Sealed</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      format: 'square',
+      showGuides: true,
+      house: 'RASASI',
+      name: 'HAWAS FOR HIM',
+      notes: 'Apple · Bergamot · Driftwood',
+      p3: '₱135',
+      p5: '₱215',
+      p10: '₱375',
+      fullBottle: true,
+      accent: '#8E7AA8',
+      bottleImg: null,
+      notesImg: null
+    };
+
+    const card = document.getElementById('cardPreview');
+    const cardBody = document.getElementById('cardBody');
+    const cardFooter = document.getElementById('cardFooter');
+    const stageMeta = document.getElementById('stageMeta');
+
+    function render() {
+      document.documentElement.style.setProperty('--bottle-tint', state.accent);
+      card.className = `card format-${state.format} ${state.showGuides ? 'show-guides' : ''}`;
+      stageMeta.textContent = state.format === 'square'
+        ? 'Previewing 1:1 Feed Post — Exports at 1080 × 1080 px'
+        : 'Previewing 9:16 Story — Exports at 1080 × 1920 px';
+
+      const bottleHtml = state.bottleImg
+        ? `<img src="${state.bottleImg.src}" alt="Bottle" />`
+        : `<div class="placeholder-bottle">Upload Bottle Cutout</div>`;
+
+      const notesImgHtml = state.notesImg
+        ? `<img src="${state.notesImg.src}" alt="Key Notes" />`
+        : `<div class="placeholder-notes">Optional Ingredient Photo</div>`;
+
+      const pricingHtml = `
+        <div>
+          <div class="pricing-label">Decant Sizes</div>
+          <div class="pricing-grid">
+            <div class="price-box"><div class="price-vol">3ML</div><div class="price-val">${state.p3}</div></div>
+            <div class="price-box"><div class="price-vol">5ML</div><div class="price-val">${state.p5}</div></div>
+            <div class="price-box"><div class="price-vol">10ML</div><div class="price-val">${state.p10}</div></div>
+          </div>
+        </div>
+      `;
+
+      if (state.format === 'square') {
+        cardBody.innerHTML = `
+          <div class="left-col">
+            <div>
+              <div class="notes-label">Key Notes</div>
+              <div class="notes-text">${state.notes}</div>
+            </div>
+            <div class="ingredient-box">${notesImgHtml}</div>
+            ${pricingHtml}
+          </div>
+          <div class="right-col">
+            <div class="bottle-box">${bottleHtml}</div>
+            <div>
+              <div class="scent-house">${state.house}</div>
+              <div class="scent-name">${state.name}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        cardBody.innerHTML = `
+          <div>
+            <div class="scent-house">${state.house}</div>
+            <div class="scent-name">${state.name}</div>
+          </div>
+          <div class="bottle-box">${bottleHtml}</div>
+          <div>
+            <div class="notes-label">Key Notes</div>
+            <div class="notes-text">${state.notes}</div>
+          </div>
+          ${pricingHtml}
+        `;
+      }
+
+      cardFooter.innerHTML = state.fullBottle
+        ? `<span>Full Bottle Available</span><span>·</span><span>New &amp; Sealed</span><span>·</span><span>100% Authentic</span>`
+        : `<span>100% Authentic Decants</span><span>·</span><span>Freshly Atomized</span>`;
+    }
+
+    // Bindings
+    document.querySelectorAll('.format-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.format = btn.dataset.format;
+        render();
+      });
+    });
+
+    document.getElementById('toggleGuides').addEventListener('change', e => {
+      state.showGuides = e.target.checked;
+      render();
+    });
+
+    document.getElementById('toggleFullBottle').addEventListener('change', e => {
+      state.fullBottle = e.target.checked;
+      render();
+    });
+
+    [['inputHouse', 'house'], ['inputName', 'name'], ['inputNotes', 'notes'], ['inputP3', 'p3'], ['inputP5', 'p5'], ['inputP10', 'p10']].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', e => {
+        state[key] = e.target.value;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.swatch').forEach(s => {
+      s.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.accent = s.dataset.color;
+        render();
+      });
+    });
+
+    const presets = {
+      'khadlaj-island': {
+        house: 'KHADLAJ', name: 'ISLAND',
+        notes: 'Coconut · Pineapple · Sandalwood',
+        accent: '#1A6E62', p3: '₱135', p5: '₱215', p10: '₱375',
+        bottleSrc: 'assets/bottles/khadlaj-island.png'
+      },
+      'khadlaj-island-vanilla-dunes': {
+        house: 'KHADLAJ', name: 'ISLAND VANILLA DUNES',
+        notes: 'Cinnamon · Vanilla · Praline',
+        accent: '#B05B2E', p3: '₱135', p5: '₱215', p10: '₱375',
+        bottleSrc: 'assets/bottles/khadlaj-island-vanilla-dunes.png'
+      },
+      'rayhaan-lion': {
+        house: 'RAYHAAN', name: 'LION',
+        notes: 'Pear · Lavender · Vanilla',
+        accent: '#9E7C3B', p3: '₱135', p5: '₱215', p10: '₱375',
+        bottleSrc: 'assets/bottles/rayhaan-lion.png'
+      },
+      'hawas-ice': {
+        house: 'RASASI', name: 'HAWAS ICE',
+        notes: 'Frozen Apple · Lemon · Star Anise',
+        accent: '#5478A3', p3: '₱135', p5: '₱215', p10: '₱375',
+        bottleSrc: 'assets/bottles/hawas-ice.png'
+      },
+      'hawas-chrome': {
+        house: 'RASASI', name: 'HAWAS CHROME',
+        notes: 'Peach · Mango · Vanilla',
+        accent: '#6D757E', p3: '₱135', p5: '₱215', p10: '₱375',
+        bottleSrc: 'assets/bottles/hawas-chrome.png'
+      },
+      'versace-eros': {
+        house: 'VERSACE', name: 'EROS',
+        notes: 'Mint · Candy Apple · Vanilla',
+        accent: '#156E78', p3: '₱360', p5: '₱550', p10: '₱1,100',
+        bottleSrc: 'assets/bottles/versace-eros.png'
+      },
+      'versace-eros-flame': {
+        house: 'VERSACE', name: 'EROS FLAME',
+        notes: 'Mandarin · Black Pepper · Vanilla',
+        accent: '#9E2126', p3: '₱360', p5: '₱550', p10: '₱1,100',
+        bottleSrc: 'assets/bottles/versace-eros-flame.png'
+      },
+      'afnan-supremacy-collectors-edition': {
+        house: 'AFNAN', name: "SUPREMACY COLLECTOR'S EDITION",
+        notes: 'Pineapple · Bergamot · Oakmoss',
+        accent: '#4F5A52', p3: '₱220', p5: '₱350', p10: '₱650',
+        bottleSrc: 'assets/bottles/afnan-supremacy-collectors-edition.png'
+      }
+    };
+
+    document.getElementById('presetSelect').addEventListener('change', e => {
+      const p = presets[e.target.value];
+      if (!p) return;
+      state.house = p.house;
+      state.name = p.name;
+      state.notes = p.notes;
+      state.accent = p.accent;
+      state.p3 = p.p3;
+      state.p5 = p.p5;
+      state.p10 = p.p10;
+      document.getElementById('inputHouse').value = p.house;
+      document.getElementById('inputName').value = p.name;
+      document.getElementById('inputNotes').value = p.notes;
+      document.getElementById('inputP3').value = p.p3;
+      document.getElementById('inputP5').value = p.p5;
+      document.getElementById('inputP10').value = p.p10;
+      document.querySelectorAll('.swatch').forEach(s => {
+        s.classList.toggle('active', s.dataset.color === p.accent);
+      });
+      if (p.bottleSrc) {
+        const img = new Image();
+        img.onload = () => {
+          state.bottleImg = img;
+          render();
+        };
+        img.onerror = () => render();
+        img.src = p.bottleSrc;
+      } else {
+        render();
+      }
+    });
+
+    function loadImageInput(inputId, stateKey) {
+      document.getElementById(inputId).addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            state[stateKey] = img;
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    loadImageInput('uploadBottle', 'bottleImg');
+    loadImageInput('uploadNotes', 'notesImg');
+
+    // Native High-Res Canvas Exporter (1080x1080 or 1080x1920)
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const W = 1080;
+      const H = state.format === 'square' ? 1080 : 1920;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Background gradient
+      const grad = ctx.createRadialGradient(W * 0.75, H * 0.25, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+      grad.addColorStop(0, '#FCFBF8');
+      grad.addColorStop(0.55, '#F7F4EF');
+      grad.addColorStop(1, '#EAE3D9');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      const padX = state.format === 'square' ? 60 : 78;
+      const topY = state.format === 'square' ? 56 : 252;
+      const botY = state.format === 'square' ? H - 48 : H - 282;
+
+      // Header (matches assets/logo-wordmark.svg)
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#1F1D1A';
+      ctx.font = '500 40px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('F A R   E A S T   S C E N T S', W / 2, topY + 20);
+
+      ctx.strokeStyle = '#B89768';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 220, topY + 46);
+      ctx.lineTo(W / 2 + 220, topY + 46);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6E665D';
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('C U R A T E D   D E C A N T S   &   A U T H E N T I C   F R A G R A N C E S', W / 2, topY + 68);
+
+      if (state.format === 'square') {
+        const colSplit = padX + 510;
+        // Left: Key Notes
+        ctx.textAlign = 'left';
+        ctx.fillStyle = state.accent;
+        ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('KEY NOTES', padX, topY + 116);
+
+        ctx.fillStyle = '#1F1D1A';
+        ctx.font = '600 38px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(state.notes, padX, topY + 162, 470);
+
+        // Optional Ingredient Image
+        if (state.notesImg) {
+          drawContainedImage(ctx, state.notesImg, padX, topY + 210, 470, 320);
+        }
+
+        // Left: Pricing
+        drawPricingRow(ctx, padX, botY - 210, 480, state);
+
+        // Right: Bottle + Name
+        if (state.bottleImg) {
+          drawContainedImage(ctx, state.bottleImg, colSplit + 20, topY + 100, W - padX - colSplit - 20, 590);
+        }
+
+        ctx.textAlign = 'center';
+        const rightCenter = (colSplit + W - padX) / 2;
+        ctx.fillStyle = '#6E665D';
+        ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(state.house.toUpperCase(), rightCenter, botY - 125);
+
+        ctx.fillStyle = '#1F1D1A';
+        ctx.font = '700 40px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(state.name.toUpperCase(), rightCenter, botY - 82);
+      } else {
+        // 9:16 Story Layout
+        const cx = W / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6E665D';
+        ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(state.house.toUpperCase(), cx, topY + 128);
+
+        ctx.fillStyle = '#1F1D1A';
+        ctx.font = '700 54px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(state.name.toUpperCase(), cx, topY + 186);
+
+        if (state.bottleImg) {
+          drawContainedImage(ctx, state.bottleImg, padX + 80, topY + 240, W - (padX + 80) * 2, 560);
+        }
+
+        ctx.fillStyle = state.accent;
+        ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('KEY NOTES', cx, botY - 340);
+
+        ctx.fillStyle = '#1F1D1A';
+        ctx.font = '600 42px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(state.notes, cx, botY - 288, W - padX * 2);
+
+        drawPricingRow(ctx, padX, botY - 215, W - padX * 2, state);
+      }
+
+      // Footer
+      ctx.strokeStyle = 'rgba(184, 151, 104, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(padX, botY - 46);
+      ctx.lineTo(W - padX, botY - 46);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6E665D';
+      ctx.font = '600 17px "Plus Jakarta Sans", sans-serif';
+      const footerText = state.fullBottle
+        ? 'FULL BOTTLE AVAILABLE   ·   NEW & SEALED   ·   100% AUTHENTIC'
+        : '100% AUTHENTIC DECANTS   ·   FRESHLY ATOMIZED';
+      ctx.fillText(footerText, W / 2, botY - 14);
+
+      try {
+        const link = document.createElement('a');
+        const slug = state.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        link.download = `far-east-scents-${slug}-${state.format === 'square' ? '1x1' : '9x16'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Browser security blocked exporting a local preset image over file://. Upload the bottle PNG from assets/bottles/ using the file picker (or run a local HTTP server) to export.');
+      }
+    });
+
+    function drawContainedImage(ctx, img, x, y, maxW, maxH) {
+      const ratio = Math.min(maxW / img.width, maxH / img.height);
+      const dw = img.width * ratio;
+      const dh = img.height * ratio;
+      const dx = x + (maxW - dw) / 2;
+      const dy = y + (maxH - dh) / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(31, 29, 26, 0.16)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 16;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawPricingRow(ctx, x, y, totalW, state) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6E665D';
+      ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+      if (state.format === 'story') {
+        ctx.textAlign = 'center';
+        ctx.fillText('DECANT SIZES', x + totalW / 2, y);
+      } else {
+        ctx.fillText('DECANT SIZES', x, y);
+      }
+
+      const gap = 16;
+      const boxW = (totalW - gap * 2) / 3;
+      const boxH = 104;
+      const items = [
+        ['3ML', state.p3],
+        ['5ML', state.p5],
+        ['10ML', state.p10]
+      ];
+
+      items.forEach(([vol, val], i) => {
+        const bx = x + i * (boxW + gap);
+        const by = y + 22;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeStyle = '#B89768';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, boxW, boxH);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6E665D';
+        ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(vol, bx + boxW / 2, by + 34);
+
+        ctx.fillStyle = '#1F1D1A';
+        ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(val, bx + boxW / 2, by + 74);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
